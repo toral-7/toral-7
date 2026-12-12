@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE, CONTACT } from "../data.js";
 
-const COMMANDS = ["help", "whoami", "projects", "open", "skills", "box", "clear"];
+const COMMANDS = ["help", "whoami", "projects", "open", "skills", "box", "reboot", "clear"];
 const MAX_LINES = 200;
 
 const ok = (data) => ({ success: true, data });
@@ -42,7 +42,7 @@ function findProject(arg, projects) {
     return projects.findIndex((p) => p.key === a || p.key.startsWith(a));
 }
 
-function runCommand(raw, { projects, skills, onOpen }) {
+function runCommand(raw, { projects, skills, onOpen, onReboot }) {
     const [name, ...rest] = raw.trim().split(/\s+/);
     const arg = rest.join(" ").toLowerCase();
 
@@ -56,6 +56,7 @@ function runCommand(raw, { projects, skills, onOpen }) {
                 "  open <x>    open a project: number or name",
                 "  skills      telemetry",
                 "  box         contact details",
+                "  reboot      replay the start-up sequence",
                 "  clear       clear the log",
             ]);
 
@@ -86,6 +87,10 @@ function runCommand(raw, { projects, skills, onOpen }) {
         case "box":
             return ok(["Box, box. Reach me here:", ...CONTACT]);
 
+        case "reboot":
+            onReboot();
+            return ok(["Copy, restarting the session."]);
+
         default: {
             const guess = closest(name.toLowerCase());
             return fail(
@@ -97,7 +102,7 @@ function runCommand(raw, { projects, skills, onOpen }) {
     }
 }
 
-export default function Radio({ projects, skills, onOpen }) {
+export default function Radio({ projects, skills, onOpen, onReboot }) {
     const [log, setLog] = useState([
         { type: "sys", text: "radio check... OK" },
         { type: "sys", text: "type help, or just click around" },
@@ -128,7 +133,7 @@ export default function Radio({ projects, skills, onOpen }) {
             return;
         }
 
-        const res = runCommand(raw, { projects, skills, onOpen });
+        const res = runCommand(raw, { projects, skills, onOpen, onReboot });
         const out = res.success
             ? res.data.map((t) => ({ type: "out", text: t }))
             : [{ type: "err", text: res.error }];

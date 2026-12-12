@@ -5,17 +5,43 @@ import Telemetry from "./components/Telemetry.jsx";
 import Radio from "./components/Radio.jsx";
 import Taskbar from "./components/Taskbar.jsx";
 import ProjectWindow from "./components/ProjectWindow.jsx";
+import Boot from "./components/Boot.jsx";
 import { PROJECTS, SKILLS } from "./data.js";
 
 const MAX_WINDOWS = 4;
 const MOBILE = "(max-width: 760px)";
+const BOOT_KEY = "pitwall-booted";
+
+function shouldBoot() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  try {
+    return sessionStorage.getItem(BOOT_KEY) !== "1";
+  } catch {
+    return true; // storage blocked: still play, just don't remember
+  }
+}
 
 export default function App() {
   // each window: { id: project index, x, y, z }
   const [wins, setWins] = useState([]);
+  const [booting, setBooting] = useState(shouldBoot);
 
   const maxZ = wins.reduce((m, w) => Math.max(m, w.z), 0);
   const activeId = wins.find((w) => w.z === maxZ)?.id;
+
+  function endBoot() {
+    try {
+      sessionStorage.setItem(BOOT_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    setBooting(false);
+  }
+
+  function reboot() {
+    setWins([]);
+    setBooting(true);
+  }
 
   function openProject(id) {
     setWins((prev) => {
@@ -74,7 +100,12 @@ export default function App() {
           activeIndex={activeId ?? null}
         />
         <Telemetry skills={SKILLS} />
-        <Radio projects={PROJECTS} skills={SKILLS} onOpen={openProject}/>
+        <Radio
+          projects={PROJECTS}
+          skills={SKILLS}
+          onOpen={openProject}
+          onReboot={reboot}
+        />
       </main>
       <Taskbar
         openWindows={wins.map((w) => ({ id: w.id, name: PROJECTS[w.id].name }))}
@@ -92,6 +123,7 @@ export default function App() {
           onMove={moveWin}
         />
       ))}
+      {booting && <Boot onDone={endBoot} />}
     </div>
   );
 }
