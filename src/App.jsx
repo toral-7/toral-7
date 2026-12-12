@@ -7,7 +7,8 @@ import Taskbar from "./components/Taskbar.jsx";
 import ProjectWindow from "./components/ProjectWindow.jsx";
 import ParcWindow from "./components/ParcWindow.jsx";
 import Boot from "./components/Boot.jsx";
-import { PROJECTS, SKILLS } from "./data.js";
+//import resumeUrl from "./assets/resume.pdf";
+import { PROJECTS, SKILLS, EMAIL } from "./data.js";
 
 const MAX_WINDOWS = 4;
 const MOBILE = "(max-width: 760px)";
@@ -19,6 +20,24 @@ function shouldBoot() {
     return sessionStorage.getItem(BOOT_KEY) !== "1";
   } catch {
     return true; // storage blocked: still play, just don't remember
+  }
+}
+
+function navigate(target) {
+  if (target === "timing") {
+    const el = document.querySelector(".pit-tower");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else if (target === "radio") {
+    const panel = document.querySelector(".pit-radio");
+    if (panel) {
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      const input = panel.querySelector("input");
+      if (input) input.focus({ preventScroll: true });
+    }
+  } else if (target === "resume") {
+    window.open(resumeUrl, "_blank", "noopener");
+  } else if (target === "contact") {
+    window.location.href = "mailto:" + EMAIL;
   }
 }
 
@@ -121,6 +140,7 @@ export default function App() {
         onFocus={focusWin}
         onLock={() => setLockOpen(true)}
         unlocked={unlocked}
+        onNav={navigate}
       />
       {wins.map((w) => (
         <ProjectWindow

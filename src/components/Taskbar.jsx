@@ -1,11 +1,10 @@
-const ITEMS = ["timing", "radio", "resume", "contact"];
-
-export default function Taskbar({ openWindows, activeId, onFocus, onLock, unlocked }) {
+export default function Taskbar({ openWindows, activeId, onFocus, onLock, unlocked, onNav }) {
     return (
         <nav className="pit-taskbar" aria-label="Sections">
-            {ITEMS.map((label) => (
-                <button type="button" key={label}>{label}</button>
-            ))}
+            <button type="button" onClick={() => onNav("timing")}>timing</button>
+            <button type="button" onClick={() => onNav("radio")}>radio</button>
+            <button type="button" onClick={() => onNav("resume")}>resume</button>
+            <button type="button" onClick={() => onNav("contact")}>contact</button>
             <button
                 type="button"
                 className={unlocked ? "pit-task-unlocked" : ""}
