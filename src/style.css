@@ -460,3 +460,33 @@ body {
 .pit-track--live .pit-track-fallback {
     display: none;
 }
+
+/* ===== Pit Wall: radio (stage 3) ===== */
+.pit-radio {
+    cursor: text;
+}
+
+.pit-log p {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.pit-log .pit-in {
+    color: var(--pit-green);
+}
+
+.pit-log .pit-out {
+    color: var(--pit-text);
+}
+
+.pit-log .pit-err {
+    color: var(--pit-amber);
+}
+
+.pit-prompt:focus-within {
+    border-top-color: var(--pit-green);
+}
+
+.pit-prompt input::placeholder {
+    color: var(--pit-dim);
+}

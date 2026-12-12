@@ -74,7 +74,7 @@ export default function App() {
           activeIndex={activeId ?? null}
         />
         <Telemetry skills={SKILLS} />
-        <Radio />
+        <Radio projects={PROJECTS} skills={SKILLS} onOpen={openProject}/>
       </main>
       <Taskbar
         openWindows={wins.map((w) => ({ id: w.id, name: PROJECTS[w.id].name }))}
