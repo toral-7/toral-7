@@ -416,3 +416,47 @@ body {
         transform: none;
     }
 }
+
+/* ===== Pit Wall: track map (stage 2b) ===== */
+.pit-track {
+    position: relative;
+    flex: none;
+    height: 230px;
+    margin-top: auto;
+    border-top: 1px solid var(--pit-border);
+    background: radial-gradient(ellipse at center, rgba(61, 255, 138, 0.06), transparent 70%);
+}
+
+.pit-track canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: pan-y;
+    /* vertical page scroll still works on phones */
+}
+
+.pit-track-label {
+    position: absolute;
+    left: 8px;
+    bottom: 6px;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--pit-dim);
+    pointer-events: none;
+}
+
+.pit-track-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    color: var(--pit-dim);
+}
+
+.pit-track--live .pit-track-fallback {
+    display: none;
+}

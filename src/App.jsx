@@ -71,6 +71,7 @@ export default function App() {
           projects={PROJECTS}
           openIds={wins.map((w) => w.id)}
           onOpen={openProject}
+          activeIndex={activeId ?? null}
         />
         <Telemetry skills={SKILLS} />
         <Radio />

@@ -1,4 +1,6 @@
-export default function TimingTower({ projects, openIds, onOpen }) {
+import TrackMap from "./TrackMap.jsx";
+
+export default function TimingTower({ projects, openIds, onOpen, activeIndex }) {
     return (
         <section className="pit-panel pit-tower">
             <h2 className="pit-title">TIMING TOWER</h2>
@@ -26,6 +28,7 @@ export default function TimingTower({ projects, openIds, onOpen }) {
                     </li>
                 ))}
             </ol>
+            <TrackMap count={projects.length} activeIndex={activeIndex} />
         </section>
     );
 }
