@@ -7,7 +7,7 @@
     --pit-dim: #6f8a7a;
     --pit-green: #3dff8a;
     --pit-amber: #ffb020;
-    --pit-purple: #b36bff;
+    --pit-blue: #5b9bfa;
 }
 
 * {
@@ -120,11 +120,11 @@ body {
 }
 
 .pit-row:hover {
-    background: rgba(179, 107, 255, 0.12);
+    background: rgba(107, 166, 255, 0.12);
 }
 
 .pit-pos {
-    color: var(--pit-purple);
+    color: var(--pit-blue);
     font-weight: 700;
 }
 

@@ -8,8 +8,7 @@ export default function Header() {
                 </div>
             </header>
             <p className="pit-intro">
-                Computer Engineering student. I build for the web, I'm learning
-                cybersecurity, and I follow motorsport closely.
+                Computer Engineering student. I build for the web, I'm learning cybersecurity, and I follow motorsport closely.
             </p>
         </>
     );
