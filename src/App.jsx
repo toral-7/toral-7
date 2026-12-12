@@ -5,6 +5,7 @@ import Telemetry from "./components/Telemetry.jsx";
 import Radio from "./components/Radio.jsx";
 import Taskbar from "./components/Taskbar.jsx";
 import ProjectWindow from "./components/ProjectWindow.jsx";
+import ParcWindow from "./components/ParcWindow.jsx";
 import Boot from "./components/Boot.jsx";
 import { PROJECTS, SKILLS } from "./data.js";
 
@@ -25,6 +26,8 @@ export default function App() {
   // each window: { id: project index, x, y, z }
   const [wins, setWins] = useState([]);
   const [booting, setBooting] = useState(shouldBoot);
+  const [lockOpen, setLockOpen] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
 
   const maxZ = wins.reduce((m, w) => Math.max(m, w.z), 0);
   const activeId = wins.find((w) => w.z === maxZ)?.id;
@@ -40,6 +43,7 @@ export default function App() {
 
   function reboot() {
     setWins([]);
+    setLockOpen(false);
     setBooting(true);
   }
 
@@ -75,10 +79,14 @@ export default function App() {
     setWins((prev) => prev.map((w) => (w.id === id ? { ...w, x, y } : w)));
   }
 
-  // Esc closes the front-most window
+  // Esc closes the parc fermé window first, then the front-most project window
   useEffect(() => {
     function onKey(e) {
       if (e.key !== "Escape") return;
+      if (lockOpen) {
+        setLockOpen(false);
+        return;
+      }
       setWins((prev) => {
         if (!prev.length) return prev;
         const top = prev.reduce((a, b) => (a.z > b.z ? a : b));
@@ -87,7 +95,7 @@ export default function App() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [lockOpen]);
 
   return (
     <div className="pit-app">
@@ -111,6 +119,8 @@ export default function App() {
         openWindows={wins.map((w) => ({ id: w.id, name: PROJECTS[w.id].name }))}
         activeId={activeId}
         onFocus={focusWin}
+        onLock={() => setLockOpen(true)}
+        unlocked={unlocked}
       />
       {wins.map((w) => (
         <ProjectWindow
@@ -123,6 +133,13 @@ export default function App() {
           onMove={moveWin}
         />
       ))}
+      {lockOpen && (
+        <ParcWindow
+          unlocked={unlocked}
+          onUnlock={() => setUnlocked(true)}
+          onClose={() => setLockOpen(false)}
+        />
+      )}
       {booting && <Boot onDone={endBoot} />}
     </div>
   );

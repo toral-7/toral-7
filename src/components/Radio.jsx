@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { PROFILE, CONTACT } from "../data.js";
+import { HIDDEN_FILE, HIDDEN_HINT } from "../secret.js";
 
-const COMMANDS = ["help", "whoami", "projects", "open", "skills", "box", "reboot", "clear"];
+const COMMANDS = [
+    "help", "whoami", "projects", "open", "skills", "box",
+    "ls", "cat", "decode", "reboot", "clear",
+];
 const MAX_LINES = 200;
 
 const ok = (data) => ({ success: true, data });
@@ -42,7 +46,8 @@ function findProject(arg, projects) {
     return projects.findIndex((p) => p.key === a || p.key.startsWith(a));
 }
 
-function runCommand(raw, { projects, skills, onOpen, onReboot }) {
+function runCommand(raw, ctx) {
+    const { projects, skills, onOpen, onReboot } = ctx;
     const [name, ...rest] = raw.trim().split(/\s+/);
     const arg = rest.join(" ").toLowerCase();
 
@@ -56,8 +61,10 @@ function runCommand(raw, { projects, skills, onOpen, onReboot }) {
                 "  open <x>    open a project: number or name",
                 "  skills      telemetry",
                 "  box         contact details",
+                "  ls          list files",
                 "  reboot      replay the start-up sequence",
                 "  clear       clear the log",
+                "(not everything is listed)",
             ]);
 
         case "whoami":
@@ -86,6 +93,31 @@ function runCommand(raw, { projects, skills, onOpen, onReboot }) {
 
         case "box":
             return ok(["Box, box. Reach me here:", ...CONTACT]);
+
+        case "ls": {
+            const files = ["projects/", "skills.txt", "box.txt"];
+            const all = rest.includes("-a");
+            return ok([(all ? [".", "..", HIDDEN_FILE, ...files] : files).join("  ")]);
+        }
+
+        case "cat": {
+            if (!arg) return fail('cat what? Try "ls".');
+            if (arg === HIDDEN_FILE) {
+                return ok([HIDDEN_HINT, "Looks encoded. Try: decode <that text>"]);
+            }
+            if (arg === "skills.txt") return runCommand("skills", ctx);
+            if (arg === "box.txt") return runCommand("box", ctx);
+            return fail(`cat: ${arg}: no such file`);
+        }
+
+        case "decode": {
+            if (!rest.length) return fail("decode what? Paste the encoded text after the command.");
+            try {
+                return ok([atob(rest.join(""))]);
+            } catch {
+                return fail("That doesn't decode. Check you copied all of it.");
+            }
+        }
 
         case "reboot":
             onReboot();

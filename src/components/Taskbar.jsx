@@ -1,11 +1,18 @@
-const ITEMS = ["timing", "radio", "resume", "contact", "🔒 parc fermé"];
+const ITEMS = ["timing", "radio", "resume", "contact"];
 
-export default function Taskbar({ openWindows, activeId, onFocus }) {
+export default function Taskbar({ openWindows, activeId, onFocus, onLock, unlocked }) {
     return (
         <nav className="pit-taskbar" aria-label="Sections">
             {ITEMS.map((label) => (
                 <button type="button" key={label}>{label}</button>
             ))}
+            <button
+                type="button"
+                className={unlocked ? "pit-task-unlocked" : ""}
+                onClick={onLock}
+            >
+                {unlocked ? "🔓" : "🔒"} parc fermé
+            </button>
             {openWindows.length > 0 && <span className="pit-task-sep" aria-hidden="true" />}
             {openWindows.map((w) => (
                 <button

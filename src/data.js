@@ -42,8 +42,10 @@ export const PROFILE = [
     "Sem 2 CGPA: X.XX (placeholder, put your real number here)",
 ];
 
+export const EMAIL = "you@example.com";
+
 export const CONTACT = [
-    "Email: you@example.com (placeholder)",
+    "Email: " + EMAIL,
     "GitHub: github.com/toral-7",
     "Portfolio: toral-7.github.io/toral-7/",
 ];

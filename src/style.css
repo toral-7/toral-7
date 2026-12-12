@@ -573,3 +573,66 @@ body {
         gap: 10px;
     }
 }
+
+/* ===== Pit Wall: parc fermé (stage 5) ===== */
+.pit-parc {
+    width: min(380px, calc(100vw - 24px));
+}
+
+.pit-parc-hint {
+    color: var(--pit-dim);
+    font-size: 12px;
+}
+
+.pit-parc-form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.pit-parc-form input {
+    flex: 1;
+    min-width: 0;
+    background: var(--pit-bg);
+    border: 1px solid var(--pit-border);
+    border-radius: 3px;
+    color: var(--pit-text);
+    font: inherit;
+    padding: 6px 8px;
+    outline: 0;
+}
+
+.pit-parc-form input:focus {
+    border-color: var(--pit-green);
+}
+
+.pit-parc-form button {
+    background: var(--pit-panel);
+    color: var(--pit-text);
+    border: 1px solid var(--pit-border);
+    border-radius: 3px;
+    padding: 6px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pit-parc-form button:hover:not(:disabled) {
+    border-color: var(--pit-green);
+    color: var(--pit-green);
+}
+
+.pit-parc-form button:disabled,
+.pit-parc-form input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pit-parc-msg {
+    color: var(--pit-amber);
+    min-height: 1.5em;
+    margin: 8px 0 0;
+}
+
+.pit-taskbar button.pit-task-unlocked {
+    color: var(--pit-green);
+}
