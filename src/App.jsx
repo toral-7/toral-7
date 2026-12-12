@@ -1,0 +1,96 @@
+import { useState, useEffect } from "react";
+import Header from "./components/Header.jsx";
+import TimingTower from "./components/TimingTower.jsx";
+import Telemetry from "./components/Telemetry.jsx";
+import Radio from "./components/Radio.jsx";
+import Taskbar from "./components/Taskbar.jsx";
+import ProjectWindow from "./components/ProjectWindow.jsx";
+import { PROJECTS, SKILLS } from "./data.js";
+
+const MAX_WINDOWS = 4;
+const MOBILE = "(max-width: 760px)";
+
+export default function App() {
+  // each window: { id: project index, x, y, z }
+  const [wins, setWins] = useState([]);
+
+  const maxZ = wins.reduce((m, w) => Math.max(m, w.z), 0);
+  const activeId = wins.find((w) => w.z === maxZ)?.id;
+
+  function openProject(id) {
+    setWins((prev) => {
+      const top = prev.reduce((m, w) => Math.max(m, w.z), 0);
+      if (prev.some((w) => w.id === id)) {
+        return prev.map((w) => (w.id === id ? { ...w, z: top + 1 } : w));
+      }
+      const base = window.matchMedia(MOBILE).matches ? [] : prev; // one at a time on phones
+      const n = base.length % 4;
+      let list = [...base, { id, x: 60 + n * 32, y: 80 + n * 32, z: top + 1 }];
+      if (list.length > MAX_WINDOWS) {
+        const oldest = list.slice(0, -1).reduce((a, b) => (a.z < b.z ? a : b));
+        list = list.filter((w) => w.id !== oldest.id);
+      }
+      return list;
+    });
+  }
+
+  function focusWin(id) {
+    setWins((prev) => {
+      const top = prev.reduce((m, w) => Math.max(m, w.z), 0);
+      return prev.map((w) => (w.id === id ? { ...w, z: top + 1 } : w));
+    });
+  }
+
+  function closeWin(id) {
+    setWins((prev) => prev.filter((w) => w.id !== id));
+  }
+
+  function moveWin(id, x, y) {
+    setWins((prev) => prev.map((w) => (w.id === id ? { ...w, x, y } : w)));
+  }
+
+  // Esc closes the front-most window
+  useEffect(() => {
+    function onKey(e) {
+      if (e.key !== "Escape") return;
+      setWins((prev) => {
+        if (!prev.length) return prev;
+        const top = prev.reduce((a, b) => (a.z > b.z ? a : b));
+        return prev.filter((w) => w.id !== top.id);
+      });
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  return (
+    <div className="pit-app">
+      <Header />
+      <main className="pit-grid">
+        <TimingTower
+          projects={PROJECTS}
+          openIds={wins.map((w) => w.id)}
+          onOpen={openProject}
+        />
+        <Telemetry skills={SKILLS} />
+        <Radio />
+      </main>
+      <Taskbar
+        openWindows={wins.map((w) => ({ id: w.id, name: PROJECTS[w.id].name }))}
+        activeId={activeId}
+        onFocus={focusWin}
+      />
+      {wins.map((w) => (
+        <ProjectWindow
+          key={w.id}
+          win={w}
+          project={PROJECTS[w.id]}
+          active={w.id === activeId}
+          onClose={closeWin}
+          onFocus={focusWin}
+          onMove={moveWin}
+        />
+      ))}
+    </div>
+  );
+}
